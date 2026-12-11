@@ -1,7 +1,9 @@
 {
-  "versao": "0.11.0",
-  "data": "2026-11-23",
+  "versao": "0.11.1",
+  "data": "2026-12-10",
   "novidades": [
+    "Instalação menor: perto de 1 GB para baixar, em vez de uns 1,5 GB, e uns 2 GB no computador, em vez de 2,4 GB. O navegador que desenha os carrosséis vem só na versão sem janela, a única que a Fábrica usa (126 MB em vez de 440 MB); a peça que recorta a pessoa do fundo vem só na versão do seu computador (26 MB no Windows e uns 10 MB no Mac, em vez de 93 MB com todos os sistemas juntos); e a Fábrica é baixada sem o histórico das versões passadas. Numa Fábrica instalada antes, nada muda: a peça antiga continua funcionando onde está.",
+    "A instalação avisa o tamanho certo: antes dizia uns 800 MB, que eram só os programas de vídeo.",
     "Carrossel e post prontos para usar, como o Reels: a Fábrica pergunta se é carrossel (uma sequência de imagens que a pessoa passa para o lado) ou post (uma imagem só), escreve o texto, mostra a primeira imagem para você aprovar e entrega tudo no estilo e nas cores da sua marca. Não é mais preciso criar uma linha de produção para isso.",
     "Planejar o mês: diga o que você quer que os posts façam pelo seu negócio e quantos consegue publicar por semana, e a Fábrica propõe os posts do mês, cada um com data, formato, roteiro e legenda. Depois que você aprova, tudo vai para o calendário.",
     "Post planejado vira peça: ao pedir um carrossel ou post, a Fábrica oferece os posts do calendário que ainda não têm arte e começa pelo roteiro que já está lá; a arte entra no mesmo cartão do calendário.",

@@ -1,10 +1,9 @@
 {
   "name": "fabrica-de-conteudo",
-  "version": "0.2.0",
+  "version": "0.11.1",
   "private": true,
   "description": "Fábrica de Conteúdo: motor de produção de conteúdo configurável por empresa",
   "dependencies": {
-    "onnxruntime-node": "1.23.2",
     "playwright": "^1.58.2",
     "pngjs": "^7.0.0"
   }

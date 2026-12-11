@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Instala (ou atualiza) as ferramentas de vídeo da Fábrica SEMPRE na versão mais nova publicada, no Windows e no Mac:
-// ffmpeg, modelo de transcrição, whisper.cpp, Tesseract CLI e o modelo da máscara da pessoa (RVM).
+// ffmpeg, modelo de transcrição, whisper.cpp, Tesseract CLI, a peça que recorta a pessoa do fundo (só a versão deste
+// computador, ver recorte.js) e o modelo da máscara da pessoa (RVM).
 // Nada aqui pede login nem cadastro: são todos downloads públicos. Roda de novo à vontade (o que já está na versão
 // mais nova é pulado).
 //
 //   node _fabrica/core/ferramentas.js              instala/atualiza tudo
 //   node _fabrica/core/ferramentas.js --verificar  só compara o instalado com o mais novo (saída 1 se algo estiver velho)
 //   node _fabrica/core/ferramentas.js --simular    mostra o que faria, sem baixar nada
-//   --so tesseract,whisper                         limita a algumas ferramentas (ffmpeg, modelo, whisper, tesseract, rvm)
+//   --so tesseract,whisper                         limita a algumas ferramentas (ffmpeg, modelo, whisper, tesseract, recorte, rvm)
 //   --prefixo <pasta>                              instala o Tesseract em outra pasta (testes)
 //
 // De onde vem cada uma:
@@ -24,6 +25,7 @@ const { spawnSync } = require('child_process');
 const { caminho, sistema, linhaCmd } = require('./programas');
 const { json, texto, baixar, baixarConferido, lerSha } = require('./rede');
 const { compilarWhisper } = require('./compilar-whisper');
+const recorte = require('./recorte');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
 const WHISPER_DIR = path.join(RAIZ, '08-FERRAMENTAS', 'whisper-cpp');
@@ -479,6 +481,21 @@ const FERRAMENTAS = [
       finally { fs.rmSync(tmp, { recursive: true, force: true }); }
       const v = rodaVersao(tsrctDe(opc));
       if (comparar(v, ultima.release.versao) < 0) throw new Error(`o Tesseract continua na ${v ? v.join('.') : 'versão desconhecida'}; esperado ${ultima.release.tag}`);
+    },
+  },
+  {
+    // a peça que roda o modelo da máscara: só a versão deste computador (o pacote oficial traz todos os sistemas juntos)
+    id: 'recorte',
+    nome: 'Peça que recorta a pessoa do fundo (só a versão deste computador)',
+    atual: () => { const c = recorte.conferirPeca(RAIZ); return { versao: c.ok ? versaoDe(c.versao) : null, ok: c.ok }; },
+    maisNova: async () => {
+      const conf = recorte.lerConf(RAIZ);
+      if (!conf.versao) throw new Error('falta 08-FERRAMENTAS/rvm/recorte.json');
+      return { versao: versaoDe(conf.versao), rotulo: conf.versao };
+    },
+    instalar: async () => {
+      const r = await recorte.instalarPeca({ raiz: RAIZ });
+      if (r.aviso) console.log('  ' + r.aviso);
     },
   },
   {

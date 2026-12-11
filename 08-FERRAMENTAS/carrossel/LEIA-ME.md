@@ -116,7 +116,7 @@ node 08-FERRAMENTAS/carrossel/conferir.test.js  # cada checagem contra um caso f
 node 08-FERRAMENTAS/carrossel/gerar.test.js     # o gerador de ponta a ponta (18)
 ```
 
-Os dois últimos abrem o Chromium. Precisa do `npm install` e do `npx playwright install chromium` na raiz da Fábrica; ou
+Os dois últimos abrem o navegador sem tela. Precisa do `npm install` e do `npx playwright install --only-shell chromium` na raiz da Fábrica; ou
 aponte `FABRICA_CHROMIUM` para um Chromium ou Chrome já instalado.
 
 ## Arquivos

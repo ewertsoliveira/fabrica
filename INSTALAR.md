@@ -40,7 +40,8 @@ Diga (adapte, mas mantenha curto e caloroso):
 
 > "Oi! Eu vou deixar a Fábrica de Conteúdo pronta no seu computador. Eu faço quase tudo sozinho. Você só vai precisar
 > clicar em "Sim" ou "Permitir" algumas vezes e entrar numa conta gratuita, tudo no começo. Vou instalar também os
-> programas de vídeo, na versão mais nova (uns 800 MB, gratuitos). Leva uns 20 a 30 minutos. Posso começar? (1) Pode
+> programas de vídeo, na versão mais nova. Ao todo são perto de 1 GB para baixar, tudo gratuito, e a Fábrica ocupa uns
+> 2 GB no computador. Leva uns 20 a 30 minutos. Posso começar? (1) Pode
 > começar (2) Tenho uma dúvida"
 
 Espere o "sim".
@@ -93,7 +94,9 @@ Rode `node --version` e `git --version`. Eles precisam existir, e o Node precisa
    atrapalha. Só os vídeos (Reels) podem não funcionar. Você prefere: (1) Manter assim, não vou fazer vídeos (2) Que eu
    sugira um nome parecido, sem acento, para os vídeos funcionarem". Respeite a resposta. **Nunca troque o lugar ou o
    nome que ela escolheu sem ela saber.**
-4. Baixe: `git clone <endereço que a pessoa colou> <pasta>`. Diga: "Estou baixando a Fábrica. Pode demorar um pouquinho."
+4. Baixe só a versão atual, sem o histórico das versões passadas: `git clone --depth 1 <endereço que a pessoa colou> <pasta>`.
+   Diga: "Estou baixando a Fábrica. Pode demorar um pouquinho." (As melhorias chegam depois pelo `/atualizar`, que
+   compara arquivo por arquivo e não precisa do histórico.)
 
 **Se pedir login ou negar acesso** ("authentication", "not found", "403", uma janela do GitHub abrindo): a Fábrica fica
 num site chamado GitHub, e esta cópia só abre para quem foi convidado.
@@ -129,23 +132,26 @@ perguntar "Sim/Não" ou "Permitir" numa janela.
 ## Passo 4 de 6: Instalar os programas de apoio (inclui os de vídeo, sempre na versão mais nova)
 
 Entre na pasta da Fábrica e rode **`node _fabrica/core/instalar.js`**. Ele faz tudo sozinho e conta cada passo: programas
-de apoio, navegador da Fábrica e as ferramentas de vídeo (ffmpeg, Tesseract, whisper e os modelos de transcrição e da
-máscara da pessoa) **na versão mais nova publicada**, no Windows e no Mac. Isso faz parte da instalação: sem eles a
+de apoio, navegador da Fábrica e as ferramentas de vídeo (ffmpeg, Tesseract, whisper, os modelos de transcrição e da
+máscara da pessoa e a peça que recorta a pessoa do fundo) **na versão mais nova publicada**, no Windows e no Mac. Isso faz parte da instalação: sem eles a
 linha de Reels para no meio do trabalho. Cada versão nova só entra em uso depois de passar num teste rápido no próprio
 computador (o autoteste); se não passar, fica a versão que já funcionava.
 
 **Antes de rodar, leia o programa.** As ferramentas de IA bloqueiam, por segurança, programas vindos da internet que o
 assistente ainda não leu (já aconteceu: o assistente parou aqui e deixou a pessoa sem saber o que fazer). Então leia
 `_fabrica/core/instalar.js`, `_fabrica/core/ferramentas.js`, `_fabrica/core/programas.js`, `_fabrica/core/rede.js`,
-`_fabrica/core/compilar-whisper.js`, `_fabrica/core/autoteste-ferramentas.js`, `_fabrica/core/ambiente.js` e
-`_fabrica/core/arrumar.js` e só depois rode. Ao ler, confirme que o programa só protege a pasta contra envio acidental (`atualizar.js proteger`),
-instala as dependências da Fábrica (`npm install`), baixa o navegador (`npx playwright install chromium`), baixa as
+`_fabrica/core/compilar-whisper.js`, `_fabrica/core/autoteste-ferramentas.js`, `_fabrica/core/ambiente.js`,
+`_fabrica/core/recorte.js` e `_fabrica/core/arrumar.js` e só depois rode. Ao ler, confirme que o programa só protege a pasta contra envio acidental (`atualizar.js proteger`),
+instala as dependências da Fábrica (`npm install`), baixa só o navegador sem tela, o que a Fábrica usa para desenhar
+(`npx playwright install --only-shell chromium`), baixa as
 ferramentas de vídeo de seus sites oficiais, sempre conferidas (Windows: ffmpeg pelo winget; Mac: ffmpeg assinado do
 ffmpeg.martin-riedl.de, conferido pelo checksum; Tesseract do GitHub da Mirage, conferido pelo checksum; whisper.cpp do
 GitHub do ggml-org, pronto no Windows e montado na própria máquina no Mac, com as ferramentas da Apple e o CMake oficial
-da Kitware; modelos da Hugging Face e do GitHub do RVM), testa cada versão nova antes de usá-la, confere o computador e
-arruma a pasta (esconde as pastas técnicas e apaga as partes da peça de recorte feitas para outros sistemas e as versões
-antigas do programa que monta os vídeos, ficando a em uso e a anterior).
+da Kitware; modelos da Hugging Face e do GitHub do RVM; a peça de recorte, que é o onnxruntime-node da Microsoft, só na
+versão deste computador, do GitHub da Fábrica e conferida pelo checksum, ou do npm quando esse pacote não estiver
+disponível), testa cada versão nova antes de usá-la, confere o computador e
+arruma a pasta (esconde as pastas técnicas e apaga as versões antigas do programa que monta os vídeos, ficando a em uso
+e a anterior).
 Conte isso à pessoa em uma frase, sem jargão: "Li o programa de instalação: ele prepara a pasta da Fábrica, baixa o que
 ela usa (inclusive os programas de vídeo, dos sites oficiais), testa os programas, confere o computador e deixa à vista
 só o que é seu. Não mexe em nenhum outro arquivo seu."
@@ -155,11 +161,11 @@ só o que é seu. Não mexe em nenhum outro arquivo seu."
 É normal, e é bom: ela está te protegendo. Clique em **Permitir** (ou *Sim*). Depois me diga **permiti**." Se o
 bloqueio persistir, use "Se travar". Nunca tente contornar o bloqueio.
 
-Avise antes de rodar: "Agora vou instalar os programas que a Fábrica usa, **inclusive os de vídeo** (uns 800 MB,
-gratuitos). **Demora de 10 a 25 minutos (no Mac, uns minutos a mais, porque ele monta a transcrição na própria máquina)
+Avise antes de rodar: "Agora vou instalar os programas que a Fábrica usa, **inclusive os de vídeo** (perto de 1 GB para
+baixar, gratuitos). **Demora de 10 a 25 minutos (no Mac, uns minutos a mais, porque ele monta a transcrição na própria máquina)
 e pode parecer parado, é normal. Não feche nada.** Eu aviso quando terminar."
 
-Rode em segundo plano, com tempo longo (até 2 horas: com internet lenta, os 800 MB demoram), e relate o andamento em
+Rode em segundo plano, com tempo longo (até 2 horas: com internet lenta, quase 1 GB demora), e relate o andamento em
 palavras suas, uma frase por etapa que
 terminar ("Já instalei os programas. Agora estou baixando o navegador da Fábrica."). Se terminar com `RESULTADO: tudo
 pronto.`, siga. Se aparecer `PROBLEMA`, rode o mesmo comando de novo (o que já está pronto é pulado). Se falhar de novo,

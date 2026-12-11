@@ -568,6 +568,9 @@
   "_fabrica/core/ferramentas.js": [
     "url"
   ],
+  "08-FERRAMENTAS/rvm/recorte.json": [
+    "url"
+  ],
   "_fabrica/core/compilar-whisper.js": [
     "url"
   ],

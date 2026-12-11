@@ -4,7 +4,8 @@
 const path = require('path');
 const { spawn } = require('child_process');
 require('../../_fabrica/core/programas'); // acha o ffmpeg da Fábrica no Mac
-const ort = require('onnxruntime-node');
+// a peça fica em 08-FERRAMENTAS/rvm/peca (só a versão deste computador); numa instalação antiga, em node_modules na raiz
+const ort = require(require('../../_fabrica/core/recorte').resolverPeca());
 
 const [, , entrada, saida, limite, larg = '360'] = process.argv;
 const W = Number(larg), H = Math.round(W * 16 / 9);

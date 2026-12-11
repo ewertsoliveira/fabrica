@@ -16,7 +16,7 @@ const { macosSuportado } = require('./ferramentas');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
 const simular = process.argv.includes('--simular');
-// uns 800 MB de programas de vídeo (e, no Mac, a montagem do whisper): com internet lenta, passa fácil de 40 minutos
+// uns 900 MB de programas de vídeo para baixar (e, no Mac, a montagem do whisper): com internet lenta, passa fácil de 40 minutos
 const LIMITE_VIDEO_MS = 90 * 60 * 1000;
 
 /** A parte de vídeo roda no Windows e no Mac (macOS 14 ou mais novo, exigência do Tesseract). */
@@ -69,14 +69,16 @@ const PASSOS = [
     texto: 'Baixando o navegador que a Fábrica usa para desenhar os carrosséis e posts (pode levar alguns minutos)',
     obrigatorio: true,
     roda: () => {
-      const r = roda('npx playwright install chromium');
+      // só o navegador sem tela, o que a Fábrica abre para desenhar: o Chromium completo, com janela (uns 450 MB a mais),
+      // ela nunca usa
+      const r = roda('npx playwright install --only-shell chromium');
       return { ok: r.status === 0, erro: ultimas(r) };
     },
   },
   {
     // Tudo do vídeo entra AQUI, na instalação, sempre na versão mais nova (ffmpeg, Tesseract, whisper, modelos).
     // Assim nenhuma linha de produção para no meio por falta de programa. Nenhum destes downloads pede login.
-    texto: 'Instalando as ferramentas de vídeo na versão mais nova: ffmpeg, Tesseract e transcrição da fala (são ~800 MB; pode levar de 5 a 15 minutos)',
+    texto: 'Instalando as ferramentas de vídeo na versão mais nova: ffmpeg, Tesseract, transcrição da fala e a peça que recorta a pessoa do fundo (uns 900 MB para baixar; pode levar de 5 a 15 minutos)',
     obrigatorio: true,
     roda: () => {
       const v = videoNesteSistema();

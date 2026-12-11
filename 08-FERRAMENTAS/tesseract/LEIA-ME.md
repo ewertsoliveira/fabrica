@@ -14,7 +14,7 @@ Sem `marca.yaml`, os scripts usam `marca.exemplo.yaml` (empresa fictícia) e avi
 | whisper.cpp + modelo `large-v3-turbo-q5_0` | transcrição com tempo por palavra |
 | ffmpeg e ffprobe | áudio, quadros, conferência |
 | Node 20+ | scripts |
-| `onnxruntime-node` e o modelo RVM (`rvm_mobilenetv3_fp32.onnx`) | máscara da pessoa (só se o vídeo usar texto atrás do corpo) |
+| `onnxruntime-node` (só a versão deste computador, em `08-FERRAMENTAS/rvm/peca`) e o modelo RVM (`rvm_mobilenetv3_fp32.onnx`) | máscara da pessoa (só se o vídeo usar texto atrás do corpo) |
 
 **Tudo isso é instalado pela própria instalação da Fábrica**, sempre na versão mais nova:
 `node _fabrica/core/ferramentas.js` (o `instalar.js` já chama; `--verificar` só compara o instalado com o mais novo).

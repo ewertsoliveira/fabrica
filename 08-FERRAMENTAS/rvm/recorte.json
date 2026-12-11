@@ -1,0 +1,26 @@
+{
+  "versao": "1.23.2",
+  "endereco": "https://github.com/ewertsoliveira/fabrica/releases/download/recorte-1.23.2/",
+  "pacotes": {
+    "win32-x64": {
+      "arquivo": "recorte-1.23.2-win32-x64.zip",
+      "sha256": "28579a7d49648f1f45743699a7cfa0a8421d5728df1cdfbc53f19f9b2cb38925",
+      "bytes": 26896981
+    },
+    "win32-arm64": {
+      "arquivo": "recorte-1.23.2-win32-arm64.zip",
+      "sha256": "4603c3dd753c32470dcbdf2a8137878464a3922d14d9be5e2e7bdaf6a0c2cc57",
+      "bytes": 27903717
+    },
+    "darwin-arm64": {
+      "arquivo": "recorte-1.23.2-darwin-arm64.zip",
+      "sha256": "546d4742b697aad8590182b633cea7452df1350e189d8c84a879cdfed3378306",
+      "bytes": 10097644
+    },
+    "darwin-x64": {
+      "arquivo": "recorte-1.23.2-darwin-x64.zip",
+      "sha256": "bfe3678ef7424a861b1259e8d50ee667255f01ccad05195a38ce7cf230e9a902",
+      "bytes": 11455929
+    }
+  }
+}

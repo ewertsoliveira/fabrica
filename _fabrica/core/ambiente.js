@@ -5,15 +5,17 @@
 //
 // Três grupos:
 //   obrigatorio  Node 20+, git, npm e as dependências da Fábrica (npm install). Sem isso nada roda.
-//   imagens      navegador para montar carrossel, posts e capas (Chromium do Playwright, Chrome ou Edge).
+//   imagens      navegador para montar carrossel, posts e capas (o navegador sem tela do Playwright, Chrome ou Edge).
 //   video        o que o Reels precisa (ffmpeg, ffprobe, Tesseract, whisper), no Windows e no Mac. No Mac também confere o
 //                macOS (o Tesseract exige o 14 ou mais novo) e as ferramentas da Apple (montam a transcrição).
 // Saída: 0 = o obrigatório está completo; 1 = falta algo obrigatório. O que falta de imagens e vídeo é só informado.
 'use strict';
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { caminho, sistema } = require('./programas');
+const { conferirPeca } = require('./recorte');
 
 const args = process.argv.slice(2);
 const opc = (n, d = null) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
@@ -35,6 +37,7 @@ const tamanho = (...p) => { try { return fs.statSync(path.join(...p)).size; } ca
 
 function achaNavegador() {
   if (process.env.FABRICA_CHROMIUM && fs.existsSync(process.env.FABRICA_CHROMIUM)) return 'FABRICA_CHROMIUM';
+  if (cascaSemTela()) return 'navegador sem tela do Playwright';
   try {
     const { chromium } = require(require.resolve('playwright', { paths: [RAIZ] }));
     const exe = chromium.executablePath();
@@ -50,9 +53,27 @@ function achaNavegador() {
   return achou ? 'navegador do sistema (defina FABRICA_CHROMIUM com este caminho: ' + achou + ')' : null;
 }
 
-/** A peça da máscara carrega de verdade? (a pasta existir não basta: no Mac Intel a versão errada não traz o programa) */
-function carregaOnnx(raiz) {
-  try { require(require.resolve('onnxruntime-node', { paths: [raiz] })); return { ok: true }; } catch (e) { return { ok: false, detalhe: String(e.message).split(/\r?\n/)[0].slice(0, 160) }; }
+/**
+ * A pasta do navegador sem tela do Playwright (o que a Fábrica abre para desenhar), ou null. A instalação baixa só ele
+ * (`npx playwright install --only-shell chromium`): o Chromium completo, com janela, a Fábrica nunca usa.
+ * A versão esperada vem do browsers.json do Playwright instalado; a pasta, de onde o Playwright guarda os navegadores.
+ */
+function cascaSemTela(raiz = RAIZ, { env = process.env, plataforma = process.platform, home = os.homedir() } = {}) {
+  let dirCore, rev;
+  try {
+    dirCore = path.dirname(require.resolve('playwright-core/package.json', { paths: [raiz] }));
+    const lista = JSON.parse(fs.readFileSync(path.join(dirCore, 'browsers.json'), 'utf8')).browsers || [];
+    rev = (lista.find((b) => b.name === 'chromium-headless-shell') || {}).revision;
+  } catch { return null; }
+  if (!rev) return null;
+  const pedido = env.PLAYWRIGHT_BROWSERS_PATH;
+  const base = pedido === '0' ? path.join(dirCore, '.local-browsers')
+    : pedido ? pedido
+      : plataforma === 'win32' ? path.join(env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'ms-playwright')
+        : plataforma === 'darwin' ? path.join(home, 'Library', 'Caches', 'ms-playwright')
+          : path.join(env.XDG_CACHE_HOME || path.join(home, '.cache'), 'ms-playwright');
+  const pasta = path.join(base, 'chromium_headless_shell-' + rev);
+  return fs.existsSync(path.join(pasta, 'INSTALLATION_COMPLETE')) ? pasta : null;
 }
 
 /** `opc.sistema` e `opc.home` trocam o sistema e a pasta pessoal conferidos (só para teste). */
@@ -68,11 +89,12 @@ function conferir(raiz = RAIZ, opc = {}) {
   add('obrigatorio', 'git', 'Git', git, git || '', 'Instalar o Git em https://git-scm.com/downloads');
   const npm = roda('npm', ['--version']);
   add('obrigatorio', 'npm', 'npm (vem com o Node.js)', npm, npm ? 'versão ' + npm : '', 'Reinstalar o Node.js: o npm vem junto');
-  const deps = ['playwright', 'pngjs', 'onnxruntime-node'].filter((d) => !existe(raiz, 'node_modules', d));
+  // a peça de recorte não vem mais pelo npm: é das ferramentas de vídeo (só a versão deste computador)
+  const deps = ['playwright', 'pngjs'].filter((d) => !existe(raiz, 'node_modules', d));
   add('obrigatorio', 'dependencias', 'Dependências da Fábrica (npm install)', deps.length === 0, deps.length ? 'faltam: ' + deps.join(', ') : '', 'Rodar, na pasta da Fábrica: npm install');
 
   const nav = achaNavegador();
-  add('imagens', 'navegador', 'Navegador para montar carrossel e posts', nav, nav || '', 'Rodar: npx playwright install chromium');
+  add('imagens', 'navegador', 'Navegador para montar carrossel e posts', nav, nav || '', 'Rodar: npx playwright install --only-shell chromium');
 
   // o whisper do Windows não abre arquivo em pasta com acento; no Mac isso não acontece
   if (sis.plataforma === 'win32') add('video', 'caminho', 'Pasta da Fábrica sem acento no nome (o vídeo precisa)', /^[ -~]*$/.test(raiz), '', 'Mover a Fábrica para uma pasta sem acento, por exemplo C:\\Fabrica-de-Conteudo');
@@ -102,14 +124,14 @@ function conferir(raiz = RAIZ, opc = {}) {
   const mRvm = tamanho(raiz, '08-FERRAMENTAS', 'rvm', 'rvm_mobilenetv3_fp32.onnx');
   add('video', 'rvm', 'Modelo da máscara da pessoa (RVM; só para texto atrás do corpo)', mRvm !== null && mRvm >= 10e6,
     mRvm !== null && mRvm < 10e6 ? `incompleto (${(mRvm / 1e6).toFixed(1)} MB de ~15 MB)` : '', 'Rodar: node _fabrica/core/ferramentas.js');
-  // a máscara roda o modelo pelo onnxruntime-node (também entre as dependências obrigatórias; aqui, para o vídeo dizer o que falta)
-  const onnx = existe(raiz, 'node_modules', 'onnxruntime-node') ? carregaOnnx(raiz) : { ok: false, detalhe: 'não instalado' };
-  // a arrumação deixa só a peça deste computador: se ela não carrega, um npm install sozinho não a traz de volta
-  add('video', 'onnxruntime', 'onnxruntime-node (roda o modelo da máscara)', onnx.ok, onnx.detalhe, 'Apagar a pasta node_modules/onnxruntime-node e rodar, na pasta da Fábrica: npm install');
+  // a máscara roda o modelo pela peça de recorte (onnxruntime-node): em 08-FERRAMENTAS/rvm/peca, só a versão deste
+  // computador, ou em node_modules numa instalação antiga. A pasta existir não basta: ela precisa abrir.
+  const onnx = conferirPeca(raiz);
+  add('video', 'onnxruntime', 'Peça que recorta a pessoa do fundo (onnxruntime-node, roda o modelo da máscara)', onnx.ok, onnx.ok ? 'versão ' + onnx.versao : onnx.detalhe, 'Rodar: node _fabrica/core/ferramentas.js --so recorte');
   return itens;
 }
 
-module.exports = { conferir, versaoDe, maiorOuIgual };
+module.exports = { conferir, versaoDe, maiorOuIgual, cascaSemTela };
 
 if (require.main === module) {
   const itens = conferir();

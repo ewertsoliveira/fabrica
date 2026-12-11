@@ -45,6 +45,8 @@ desktop.ini
 08-FERRAMENTAS/whisper-cpp/
 08-FERRAMENTAS/ffmpeg/
 08-FERRAMENTAS/rvm/*.onnx
+# a peça que recorta a pessoa do fundo, só a versão deste computador (recorte.js)
+08-FERRAMENTAS/rvm/peca/
 # registro deste computador (versões em uso e recusadas), CMake da montagem do whisper no Mac e quadros do autoteste
 08-FERRAMENTAS/.estado-ferramentas.json
 08-FERRAMENTAS/.cache-ferramentas/
